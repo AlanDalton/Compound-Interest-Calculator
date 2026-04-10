@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Online Compound Interest Calculator</title>
+<meta content="Calculate compound interest." name="description">
+<meta content="Alan Dalton" name="author">
+<meta content="index, follow" name="robots">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{ font-family: system-ui, sans-serif; font-size: 1em; line-height: 150%; max-width: 100%; margin: 0; }
+h1,h2,h3{ font-weight: 400; line-height: 150%; margin-top: 0; }
+h1{ font-size: 2em; margin-bottom: 0; }
+
+a{ text-decoration: none; border-bottom: 0.0625em dotted;}
+a:link{ color: #00e;}
+a:visited{ color: #551a8b;}
+a:link,a:visited{ background-color: #fff;}
+a:hover,a:active,a:focus{ color: #fff; background-color: #00e; border-bottom-style: solid;}
+
+header{ margin: 0; padding: 1em; background-color: #151; color: #fff;
+ background: linear-gradient(#151, #333);
+ border-radius: 0.5em 0.5em 0 0; }
+
+main{ margin-top: 0; padding: 0 1em 1em; background-color: #f9f9f9; border: 0.125em solid #151;
+ border-radius: 0 0 0.5em 0.5em;}
+
+form ol{ list-style-type: none; padding-left: 0; margin-left: 0;}
+fieldset{ border: 0;}
+form>fieldset{ margin: 0 0 1em; padding: 1em;}
+form>fieldset>ol>li{ margin-bottom: 1em;}
+form>fieldset>ol>li.group{ margin-top: 2em; }
+.for{ margin-right: 0.4em; }
+.time, .time>ol, .time>ol>li{ display: inline;}
+form>fieldset>ol>li.time-row{ display: flex; align-items: center; }
+legend{ position: absolute; left: -999em;}
+label{ font-weight: 700;}
+.aroundNumber{ display: block;}
+input[type="number"], select{ font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace; }
+input[type="number"]{ text-align: right; border: 0; border-bottom: 2px dashed #767676; font-size: 1.25em; padding: 0.25em 0; width: 8em; }
+input[type="number"]:focus{ text-align: left; }
+#result{ font-family: system-ui, sans-serif; line-height: 2; margin-top: 2em; }
+#result .number{ font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace; display: block; font-size: 1.5em; }
+button{ white-space: normal; font-family: system-ui, sans-serif; font-size: 1.25em; padding: 0.75em 0.5em; color: #fff; background-color: #c85a00;
+ border: 0; border-radius: 0.5em; cursor: pointer;
+ box-shadow: 0 0.2em 0 rgba(0, 0, 0, 0.35);
+ transition: transform 0.08s ease, box-shadow 0.08s ease; }
+button:active{ transform: translateY(0.2em);
+ box-shadow: 0 0 0 rgba(0, 0, 0, 0.35); }
+input[aria-invalid="true"]{ border-color: #c00; }
+select{ border: 0; font-size: 1.25em; padding: 0.25em 0; }
+
+.depositFrequency{ display: inline-block; vertical-align: middle; }
+.depositFrequency>ol{ margin: 0; }
+.depositFrequency>ol>li{ display: block; margin-right: 1em; }
+.depositFrequency label{ font-weight: 400; padding: 0.25em 0; display: inline-block; }
+input[type="radio"]{ margin-right: 0.25em; width: 1.25em; height: 1.25em; vertical-align: middle; }
+
+@media screen and (min-width: 30em) {
+  .aroundNumber{ display: inline; }
+}
+
+@media screen and (min-width: 40em) {
+  body{ width: 40em; margin-left: auto; margin-right: auto; }
+  form>fieldset{ font-size: 1.125em; }
+}
+</style>
+</head>
+<body onload="addEventHandlers();">
+ <header>
+  <h1>Compound Interest Calculator</h1>
+ </header>
+ <main>
+  <form>
+   <fieldset>
+    <legend>Compound Interest Calculator</legend>
+    <ol>
+     <!-- This conversational style of form was invented by Jeremy Keith: http://adactio.com/journal/1521/ -->
+     <li>“If I invest an
+      <label for="inputAmount">initial amount</label> of
+      <span class="aroundNumber">
+       <input id="inputAmount" type="number" min="0" step="any" placeholder="0" required>
+      </span>
+     <li class="group">
+      …at an <label for="inputInterest">interest rate</label> of
+      <span class="aroundNumber">
+       <input id="inputInterest" type="number" min="0" step="any" placeholder="0" required>% per year
+      </span>
+     <li class="group">
+      …and make regular
+      <label for="inputDeposit">deposits</label> of
+      <span class="aroundNumber">
+       <input id="inputDeposit" type="number" min="0" step="any" placeholder="0">
+      </span>
+     <li>
+      …every:
+      <fieldset class="depositFrequency">
+       <legend>Deposit frequency</legend>
+       <ol>
+        <li><label><input type="radio" name="depositFrequency" value="weekly"> week</label>
+        <li><label><input type="radio" name="depositFrequency" value="fortnightly"> fortnight</label>
+        <li><label><input type="radio" name="depositFrequency" value="monthly"> month</label>
+        <li><label><input type="radio" name="depositFrequency" value="yearly"> year</label>
+       </ol>
+      </fieldset>
+     <li class="group">
+      …and make regular
+      <label for="inputWithdrawal">withdrawals</label> of
+      <span class="aroundNumber">
+       <input id="inputWithdrawal" type="number" min="0" step="any" placeholder="0">
+      </span>
+     <li>
+      …every:
+      <fieldset class="depositFrequency">
+       <legend>Withdrawal frequency</legend>
+       <ol>
+        <li><label><input type="radio" name="withdrawalFrequency" value="weekly"> week</label>
+        <li><label><input type="radio" name="withdrawalFrequency" value="fortnightly"> fortnight</label>
+        <li><label><input type="radio" name="withdrawalFrequency" value="monthly"> month</label>
+        <li><label><input type="radio" name="withdrawalFrequency" value="yearly"> year</label>
+       </ol>
+      </fieldset>
+     <li class="group time-row">
+      <span class="for">…for</span>
+      <fieldset class="time">
+       <legend>Time</legend>
+       <ol>
+        <li>
+         <select id="selectYears">
+          <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option>
+         </select>
+         <label for="selectYears">years</label> and
+        <li>
+         <select id="selectMonths">
+          <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option>
+         </select>
+         <label for="selectMonths">months</label>,
+       </ol>
+      </fieldset>
+     <li class="group">
+      <button id="btnCalculate" type="button">…how much compound interest will I earn?”</button>
+    </ol>
+   </fieldset>
+  </form>
+  <div id="result" role="alert" aria-atomic="true" tabindex="-1"></div>
+  <noscript><p>Please enable JavaScript to use this calculator.</p></noscript>
+ </main>
+
+<script>
+function addEventHandlers() {
+  document.getElementById("btnCalculate").addEventListener("click", calculate, false);
+  document.getElementById("inputAmount").addEventListener("change", clearResult, false);
+  document.getElementById("inputInterest").addEventListener("change", clearResult, false);
+  document.getElementById("inputDeposit").addEventListener("change", clearResult, false);
+  document.getElementById("inputWithdrawal").addEventListener("change", clearResult, false);
+  document.getElementById("selectYears").addEventListener("change", clearResult, false);
+  document.getElementById("selectMonths").addEventListener("change", clearResult, false);
+  var radios = document.getElementsByName("depositFrequency");
+  for (var i = 0; i < radios.length; i++) {
+    radios[i].addEventListener("change", clearResult, false);
+  }
+  var wradios = document.getElementsByName("withdrawalFrequency");
+  for (var i = 0; i < wradios.length; i++) {
+    wradios[i].addEventListener("change", clearResult, false);
+  }
+}
+
+function clearResult() {
+  document.getElementById("result").innerHTML = "";
+}
+
+function calculate() {
+  var inputAmount     = document.getElementById("inputAmount");
+  var inputInterest   = document.getElementById("inputInterest");
+  var inputDeposit    = document.getElementById("inputDeposit");
+  var inputWithdrawal = document.getElementById("inputWithdrawal");
+  var result          = document.getElementById("result");
+
+  var principal  = parseFloat(inputAmount.value);
+  var rate       = parseFloat(inputInterest.value);
+  var deposit    = inputDeposit.value === "" ? 0 : parseFloat(inputDeposit.value);
+  var withdrawal = inputWithdrawal.value === "" ? 0 : parseFloat(inputWithdrawal.value);
+
+  var valid = true;
+  var invalidFields = [];
+
+  if (inputAmount.value === "" || isNaN(principal) || principal < 0) {
+    inputAmount.setAttribute("aria-invalid", "true");
+    invalidFields.push("initial amount");
+    valid = false;
+  } else {
+    inputAmount.removeAttribute("aria-invalid");
+  }
+
+  if (inputInterest.value === "" || isNaN(rate) || rate < 0) {
+    inputInterest.setAttribute("aria-invalid", "true");
+    invalidFields.push("interest rate");
+    valid = false;
+  } else {
+    inputInterest.removeAttribute("aria-invalid");
+  }
+
+  if (isNaN(deposit) || deposit < 0) {
+    inputDeposit.setAttribute("aria-invalid", "true");
+    invalidFields.push("deposits");
+    valid = false;
+  } else {
+    inputDeposit.removeAttribute("aria-invalid");
+  }
+
+  if (isNaN(withdrawal) || withdrawal < 0) {
+    inputWithdrawal.setAttribute("aria-invalid", "true");
+    invalidFields.push("withdrawals");
+    valid = false;
+  } else {
+    inputWithdrawal.removeAttribute("aria-invalid");
+  }
+
+  if (!valid) {
+    var last = invalidFields.pop();
+    var fieldList = invalidFields.length ? invalidFields.join(", ") + " and " + last : last;
+    result.innerHTML = "Please enter a valid value for " + fieldList + ".";
+    result.focus();
+    return;
+  }
+
+  var years  = parseInt(document.getElementById("selectYears").value, 10);
+  var months = parseInt(document.getElementById("selectMonths").value, 10);
+
+  if (years === 0 && months === 0) {
+    result.innerHTML = "Please select a duration greater than zero.";
+    result.focus();
+    return;
+  }
+
+  var perYear = { weekly: 52, fortnightly: 26, monthly: 12, yearly: 1 };
+
+  // Deposit frequency
+  var dRadios = document.getElementsByName("depositFrequency");
+  var dFreq = null;
+  for (var i = 0; i < dRadios.length; i++) {
+    if (dRadios[i].checked) { dFreq = dRadios[i].value; break; }
+  }
+  if (deposit > 0 && !dFreq) {
+    result.innerHTML = "Please select how frequently you will make deposits.";
+    result.focus();
+    return;
+  }
+  var depositsPerYear = perYear[dFreq] || 12;
+
+  // Withdrawal frequency
+  var wRadios = document.getElementsByName("withdrawalFrequency");
+  var wFreq = null;
+  for (var i = 0; i < wRadios.length; i++) {
+    if (wRadios[i].checked) { wFreq = wRadios[i].value; break; }
+  }
+  if (withdrawal > 0 && !wFreq) {
+    result.innerHTML = "Please select how frequently you will make withdrawals.";
+    result.focus();
+    return;
+  }
+  var withdrawalsPerYear = perYear[wFreq] || 12;
+
+  var totalMonths = years * 12 + months;
+  var totalYears  = totalMonths / 12;
+  var rAnnual     = rate / 100;
+
+  // Future value of principal, compounded at the finest frequency
+  var periodsPerYear = Math.max(depositsPerYear, withdrawalsPerYear);
+  var rPerPeriod     = rAnnual / periodsPerYear;
+  var nPeriods       = periodsPerYear * totalYears;
+  var fvPrincipal    = rPerPeriod === 0 ? principal : principal * Math.pow(1 + rPerPeriod, nPeriods);
+
+  // Future value of regular deposits (annuity)
+  var rDep       = rAnnual / depositsPerYear;
+  var nDep       = depositsPerYear * totalYears;
+  var fvDeposits = rDep === 0 ? deposit * nDep : deposit * (Math.pow(1 + rDep, nDep) - 1) / rDep;
+
+  // Future value of regular withdrawals (annuity)
+  var rWith         = rAnnual / withdrawalsPerYear;
+  var nWith         = withdrawalsPerYear * totalYears;
+  var fvWithdrawals = rWith === 0 ? withdrawal * nWith : withdrawal * (Math.pow(1 + rWith, nWith) - 1) / rWith;
+
+  var finalAmount    = fvPrincipal + fvDeposits - fvWithdrawals;
+  var totalDeposited = principal + deposit * nDep;
+  var totalWithdrawn = withdrawal * nWith;
+  var interest       = finalAmount - totalDeposited + totalWithdrawn;
+
+  result.focus();
+
+  if (finalAmount < 0) {
+    result.innerHTML =
+      "Your account would be exhausted before the end of the period. " +
+      "Your withdrawals would exceed your balance.";
+  } else {
+    result.innerHTML =
+      "Your compound interest will be:" +
+      "<span class='number'>" + formatMoney(interest) + "</span>" +
+      "…giving you a total of:" +
+      "<span class='number'>" + formatMoney(finalAmount) + "</span>";
+  }
+}
+
+function formatMoney(n) {
+  return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+</script>
+</body>
+</html>
